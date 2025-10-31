@@ -11,6 +11,7 @@ import FamilyControls
 struct ContentView: View {
     @State private var pickupCount: Int = 0
     @State private var authorizationStatus: AuthorizationStatus = .notDetermined
+    @AppStorage("dailyPickupGoal") private var dailyGoal: Int = 100
     
     private let authorizationCenter = AuthorizationCenter.shared
     
@@ -23,6 +24,14 @@ struct ContentView: View {
                     .fontWeight(.bold)
                     .padding(.top, 40)
                 
+                // App logo placeholder (add an image named "AppLogo" in Assets)
+                Image("AppLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 120, height: 120)
+                    .opacity(0.9)
+                    .accessibilityLabel("App Logo")
+                
                 Spacer()
                 
                 // Live count display
@@ -34,6 +43,40 @@ struct ContentView: View {
                     Text("pickups today")
                         .font(.title2)
                         .foregroundStyle(.secondary)
+                }
+
+                // Daily goal progress
+                VStack(spacing: 12) {
+                    ProgressView(value: min(Double(pickupCount), Double(max(dailyGoal, 1))) / Double(max(dailyGoal, 1))) {
+                        Text("Daily Goal")
+                    } currentValueLabel: {
+                        Text("\(min(pickupCount, dailyGoal)) / \(dailyGoal)")
+                    }
+                    .tint(.accentColor)
+                    .padding(.horizontal, 24)
+
+                    // Goal reached message
+                    if pickupCount >= dailyGoal {
+                        HStack(spacing: 6) {
+                            Image(systemName: "checkmark.seal.fill").foregroundColor(.green)
+                            Text("Goal reached for today!")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    // Goal control
+                    HStack {
+                        Text("Set goal")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Stepper(value: $dailyGoal, in: 10...2000, step: 10) {
+                            Text("\(dailyGoal)")
+                        }
+                        .labelsHidden()
+                    }
+                    .padding(.horizontal, 24)
                 }
                 
                 // Debug: manual refresh button
