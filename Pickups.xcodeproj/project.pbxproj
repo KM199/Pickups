@@ -257,7 +257,7 @@
 				CODE_SIGN_ENTITLEMENTS = PickupsWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = KN5V72YDDD;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PickupsWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = PickupsWidget;
@@ -288,7 +288,7 @@
 				CODE_SIGN_ENTITLEMENTS = PickupsWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = KN5V72YDDD;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PickupsWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = PickupsWidget;

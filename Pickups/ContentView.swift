@@ -36,6 +36,27 @@ struct ContentView: View {
                         .foregroundStyle(.secondary)
                 }
                 
+                // Debug: manual refresh button
+                #if DEBUG
+                Button(action: {
+                    Task {
+                        await ScreenTimeManager.shared.fetchPickupCount()
+                        await MainActor.run {
+                            loadPickupCount()
+                        }
+                    }
+                }) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.clockwise")
+                        Text("Refresh Now")
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                }
+                .buttonStyle(.bordered)
+                .padding(.horizontal, 32)
+                #endif
+                
                 Spacer()
                 
                 // Permission button
