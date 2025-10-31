@@ -1,0 +1,80 @@
+//
+//  DeviceActivityMonitorExtension.swift
+//  DeviceActivityMonitorExtension
+//
+//  Created by Kai on 10/30/25.
+//
+//  IMPORTANT: This file must be added to a separate "DeviceActivityMonitorExtension" target
+//  in Xcode. To create the extension target:
+//  1. File > New > Target
+//  2. Select "Device Activity Monitor Extension"
+//  3. Add this file to that target
+//  4. Set the extension's Info.plist NSExtension > NSExtensionPointIdentifier to
+//     "com.apple.device-activity-monitor"
+//
+
+import Foundation
+import DeviceActivity
+import ManagedSettings
+import WidgetKit
+
+/// DeviceActivityMonitor to automatically track device pickups (unlocks)
+/// This monitor is invoked by the system when device activity events occur
+class PickupMonitor: DeviceActivityMonitor {
+    
+    override func intervalDidStart(for activity: DeviceActivityName) {
+        super.intervalDidStart(for: activity)
+        // Reset count at start of new interval (day)
+        // Note: ScreenTimeManager is in the main app, so we'll update UserDefaults directly
+        if activity.rawValue == "com.rczz.pickups.daily" {
+            resetCountIfNeeded()
+        }
+    }
+    
+    override func intervalDidEnd(for activity: DeviceActivityName) {
+        super.intervalDidEnd(for: activity)
+        // Interval ended - end of day
+    }
+    
+    override func eventDidReachThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
+        super.eventDidReachThreshold(event, activity: activity)
+        // Event threshold reached - device was picked up/unlocked
+        incrementPickupCount()
+    }
+    
+    /// Increments the pickup count in App Group UserDefaults
+    private func incrementPickupCount() {
+        let appGroupID = "group.com.rczz.pickups"
+        guard let defaults = UserDefaults(suiteName: appGroupID) else { return }
+        
+        let current = defaults.integer(forKey: "todayPickups")
+        defaults.set(current + 1, forKey: "todayPickups")
+        defaults.synchronize()
+        
+        // Reload widgets
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+    
+    /// Resets the count if a new day has started
+    private func resetCountIfNeeded() {
+        let appGroupID = "group.com.rczz.pickups"
+        guard let defaults = UserDefaults(suiteName: appGroupID) else { return }
+        
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        
+        if let lastResetDate = defaults.object(forKey: "lastResetDate") as? Date {
+            let lastReset = calendar.startOfDay(for: lastResetDate)
+            if lastReset < today {
+                defaults.set(0, forKey: "todayPickups")
+                defaults.set(today, forKey: "lastResetDate")
+                defaults.synchronize()
+            }
+        } else {
+            defaults.set(0, forKey: "todayPickups")
+            defaults.set(today, forKey: "lastResetDate")
+            defaults.synchronize()
+        }
+    }
+}
+
